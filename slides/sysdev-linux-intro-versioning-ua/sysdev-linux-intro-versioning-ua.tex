@@ -1,0 +1,72 @@
+\subsection{Схема нумерації версій та процес розробки} %{Linux versioning scheme and development process}
+
+\begin{frame}
+  \frametitle{Нумерація версій Linux} % {Linux versioning scheme}
+  \begin{itemize}
+  \item До 2003р., використовувалась нова ``стабілізована'' гілка для релізів Linux кожні %Until 2003, there was a new ``stabilized'' release branch of Linux every
+        2-3 роки (2.0, 2.2, 2.4). Розробницькі гілки потребували 2-3 %2 or 3 years (2.0, 2.2, 2.4). Development branches took 2-3
+        роки для їх зливання (заповільно!). % years to be merged (too slow!).
+  \item Починаючи з 2003 новий офіціний реліз Linux з'являється приблизно раз %Since 2003, there is a new official release of Linux about every
+	на 10 тижнів: %10 weeks:
+  \begin{itemize}
+	\item Версії з \code{2.6} (груд. 2003) до \code{2.6.39} (трав. 2011) %\item Versions \code{2.6} (Dec. 2003) to \code{2.6.39} (May 2011)
+	\item Версії з \code{3.0} (лип. 2011) до \code{3.19} (лют. 2015)
+	\item Версії з \code{4.0} (квіт. 2015) до \code{4.20} (груд. 2018)
+	\item Версії з \code{5.0} (берез. 2019) до \code{5.19} (лип. 2022)
+	\item Реліз версії \code{6.0} відбувся у жовт. 2022.
+  \end{itemize}
+  \item Функції додаються у ядро прогресивним чином. Починаючи з %Features are added to the kernel in a progressive way. Since
+        2003, надбанням розробників ядра стала можливість розвитку %2003, kernel developers have managed to do so without having
+        без необхідності створювати суттєво несумісну гілку для розробки. %to introduce a massively incompatible development branch.
+  \item Для кожного релізу створюються оновлення з виправленням багів та з безпеки, що називаються %For each release, there are bugfix and security updates called
+    стабільними випусками: 6.0.1, 6.0.2 та інші. %stable releases: 6.0.1, 6.0.2, etc.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Модель розробки Linux} %{Linux development model}
+  Використання вікон зливання та виправлення багів %Using merge and bug fixing windows
+  \begin{center}
+    \includegraphics[width=\textwidth]{slides/sysdev-linux-intro-versioning-ua/development-process-ua.pdf}
+  \end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Потреба у довготривалій підтримці (1)} %{Need for long term support (1)}
+  \begin{itemize}
+  \item Проблема: релізи з виправленням багів та безпеки здійснюються тільки для самих крайніх %Issue: bug and security fixes only released for most recent
+    версій ядра. %kernel versions.
+  \item Відповідь: крайній реліз кожного року робиться LTS-релізом {\em (Long Term %Solution: the last release of each year is made an LTS {\em (Long Term
+     Support)}, та має підтримуватися (отримуючи виправлення %and is supposed to be supported (and receive bug
+    багів та безпеки) принаймні протягом 2 років. %and security fixes) for at least 2 years.
+  \begin{columns}
+  \column{0.6\textwidth}
+  \includegraphics[width=\textwidth]{common/long-term-support-kernels.png}\\
+  \column{0.4\textwidth}
+  \scriptsize
+   Скопійовно з \url{https://kernel.org} у листоп. 2023, перехід за %Captured on \url{https://kernel.org} in Nov. 2023, following the
+   посиланням \href{https://www.kernel.org/category/releases.html}{\em Релізи}.% \href{https://www.kernel.org/category/releases.html}{\em Releases} link.
+  \end{columns}
+  \item Приклад у Google: починаючи з {\em Android O (2017)}, на всіх нових Android-пристроях %Example at Google: starting from {\em Android O (2017)}, all new Android devices
+    мають функціонувати такі LTS-ядра. % have to run such an LTS kernel.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Потреба у довготривалій підтримці (2)} %{Need for long term support (2)}
+  \begin{itemize}
+  \item Також можна отримувати довгострокову підтримку від провайдера комерційного %You could also get long term support from a commercial embedded
+    вбудованого Linux. % Linux provider.
+    \begin{itemize}
+	\item по Wind River Linux може надаватися підтримка до 15 років. %Wind River Linux can be supported for up to 15 years.
+	\item по Ubuntu Core може надаватися підтримка до 10 років. %Ubuntu Core can be supported for up to 10 years.
+    \end{itemize}
+  \item {\em "Якщо ви не використовуєте підтримуваний дистрибутив ядра або стабільне / довгострокове %{\em "If you are not using a supported distribution kernel, or a stable / longterm
+    ядро, то ваше ядро не є безпечним"} - Greg KH, 2019\\ %kernel, you have an insecure kernel"} - Greg KH, 2019\\
+    Деякі вразливості виправляються у стабільних випусках не потрапляючи до CVE. % Some vulnerabilities are fixed in stable without ever getting a CVE.
+  \item  Проект {\em Платформа громадянської інфраструктури} (Civil Infrastructure Platform) є зусиллям індустрії / %{\em Платформа громадянської інфраструктуриCivil Infrastructure Platform} project is an industry /
+    фундації Linux (Linux Foundation) значно (принаймні до 10 років) розширити тривалість підтримки %Linux Foundation effort to support much longer (at least 10 years)
+    окремих LTS-версій (на даний момент 4.4, 4.19, 5.10 та 6.1) для окремих архітектур. %selected LTS versions (currently 4.4, 4.19, 5.10 and 6.1) on selected architectures.
+    Див. \url{https://wiki.linuxfoundation.org/civilinfrastructureplatform/start}. %See \url{https://wiki.linuxfoundation.org/civilinfrastructureplatform/start}.
+  \end{itemize}
+\end{frame}

@@ -1,0 +1,88 @@
+\subsection{Псевдо файлові системи}	%Pseudo Filesystems}
+\begin{frame}
+  \frametitle{Віртуальна файлова система proc}	%proc virtual filesystem}
+  \begin{itemize}
+  \item Віртуальна файлова система \code{proc} існує з появи
+	  %The \code{proc} virtual filesystem exists since the beginning of
+    Linux
+  \item Вона дозволя %It allows
+    \begin{itemize}
+    \item ядру показувати статистику про виконувані процеси у 
+	    %The kernel to expose statistics about running processes in
+      системі	%the system
+    \item Користувачам підгоняти різноманітні поточні системні параметри, що
+	    %The user to adjust at runtime various system parameters часу виконання
+      пов'язаних з управлінням процесами, пам'ятю тощо 
+		    %about process management, memory management, etc.
+    \end{itemize}
+  \item файлова система \code{proc} використовується багатьма стандартними додатками
+	  %The \code{proc} filesystem is used by many standard user space
+    користувацького простору, що очікують на її змонтованість на \code{/proc}
+		  %applications, and they expect it to be mounted in \code{/proc}
+  \item Такі додатки як \code{ps} та \code{top} не будуть працювати
+	  %Applications such as \code{ps} or \code{top} would not work
+    без файлової системи \code{proc} %without the \code{proc} filesystem
+  \item Команда для монтування \code{proc}:\\ %Command to mount \code{proc}:\\
+    \code{mount -t proc nodev /proc}
+  \item Див. розділ \kdochtml{filesystems/proc} документації ядра %in kernel documentation
+        або \code{man proc}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Вміст proc}	%proc contents
+  \begin{itemize}
+  \item По одному каталогу для кожного запущеного процесу в системі
+	  %One directory for each running process in the system
+    \begin{itemize}
+    \item \code{/proc/<pid>}
+    \item \code{cat /proc/3840/cmdline}
+    \item Містить подробиці про файли відкриті процесом,
+	    %It contains details about the files opened by the process,
+      використання процесора та пам'яті тощо
+		    %the CPU and memory usage, etc.
+    \end{itemize}
+  \item \code{/proc/interrupts}, \code{/proc/iomem},
+    \code{/proc/cpuinfo} містять загальну інформацію пов'язану з пристроями
+		  %contain general device-related information
+  \item \code{/proc/cmdline} містить командний рядок ядра	
+	  %contains the kernel command line
+  \item \code{/proc/sys} містить багато файлів, в які можна писати для
+	  %contains many files that can be written to
+    налаштування параметрів ядра	%adjust kernel parameters
+    \begin{itemize}
+    \item Вони називаються {\em sysctl}. Див. \kdochtmldir{admin-guide/sysctl}
+	    %They are called {\em sysctl}. See \kdochtmldir{admin-guide/sysctl}
+      в документації ядра.%in kernel documentation.
+    \item Приклад (звільнити сторінковий кеш та slab-об'єкти:\\
+	    %Example (free the page cache and slab objects):\\
+      \code{echo 3 > /proc/sys/vm/drop_caches}
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Файлова система sysfs} %sysfs filesystem
+  \begin{itemize}
+  \item Дозволяє представляти в просторі користувача, як бачення ядра
+	  %It allows to represent in user space the vision that the kernel
+    на шини, пристрої та драйвери у системі
+		  %has of the buses, devices and drivers in the system
+  \item Це корисно для різних користувацьких додатків, що потребують
+	  %It is useful for various user space applications that need to
+    перелічувати та опитувати наявне апартне забезпечення, наприклад або \code{udev} 
+		  %list and query the available hardware, for example \code{udev} or
+    \code{mdev} (див далі) %(see later)
+  \item Всі додатки залежні від sysfs очікують, що вона буде змонтована в
+	  %All applications using sysfs expect it to be mounted in the
+    каталозі \code{/sys} % directory
+  \item Команда для монтування \code{/sys}:\\	%Command to mount \code{/sys}:\\
+    \code{mount -t sysfs nodev /sys}
+  \item
+\begin{verbatim}
+$ ls /sys/
+block bus class dev devices firmware
+fs kernel module power
+\end{verbatim}
+  \end{itemize}
+\end{frame}

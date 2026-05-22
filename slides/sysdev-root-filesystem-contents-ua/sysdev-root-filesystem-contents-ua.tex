@@ -1,0 +1,100 @@
+\subsection{Вміст} %Contents
+
+\begin{frame}
+  \frametitle{Організація кореневої файлової системи}	%Root filesystem organization}
+  \begin{itemize}
+  \item Організація кореневої файлової системи Linux є 
+	  %The organization of a Linux root filesystem in terms of
+	цілком визначеною в плані кателогів завдяки {\bf Стандарту Ієрархії Файлової
+		  %directories is well-defined by the {\bf Filesystem Hierarchy
+      Системи}	%Standard}
+  \item \url{https://refspecs.linuxfoundation.org/fhs.shtml}
+  \item Більшість Linux-систем відповідають цій специфікації %Most Linux systems conform to this specification
+    \begin{itemize}
+    \item Додатки очікують на таку організацію %Applications expect this organization
+    \item Це полегшує роботу розробникам та користувачам % It makes it easier for developers and users as the
+      оскільки організація файломої системи є подібною на всіх системах %filesystem organization is similar in all systems
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\ifpublic
+\else
+\begin{frame} %[fragile]
+  \frametitle{Стандарт FHS}	%FHS standard}
+  \begin{columns}[T]
+  \column{.25\textwidth}
+  \scalebox{0.5}{\input{slides/sysdev-root-filesystem-contents/fhs-toplevel}}
+  \column{0.25\textwidth}
+  \scalebox{.5}{\input{slides/sysdev-root-filesystem-contents/fhs-two}}
+  \column{0.25\textwidth}
+  \scalebox{.5}{\input{slides/sysdev-root-filesystem-contents/fhs-var}}
+  \column{0.25\textwidth}
+  %\scalebox{.33}{\input{slides/sysdev-root-filesystem-contents/fhs-twop}}
+  \end{columns}
+\end{frame}
+\fi
+
+\begin{frame}
+  \frametitle{Важливі каталоги (1)}	%Important directories
+  \begin{description}
+  \item[/bin] Базові програми	%Basic programs
+  \item[/boot] Образи ядра, його конфігурації та initramfs	%Kernel images, configurations and initramfs
+    (тільки коли ядро завантажується з (only when the kernel is loaded from a
+		  файлової системи, не поширено для архітектур відмінних від x86)	%filesystem, not common on non-x86 architectures)
+  \item[/dev] Файли пристроїв (обговорюється пізніше)	%Device files (covered later)
+  \item[/etc] загально-системна конфігурація	%System-wide configuration
+  \item[/home] Каталог для домашніх каталогів користувачів	%Directory for the users home directories
+  \item[/lib] Базові бібліотека	%Basic libraries
+  \item[/media] Точки монтування для змінних носіїв	% Mount points for removable media
+  \item[/mnt] Точки монтування для тимчасово підмонтованих файлових систем	% Mount point for a temporarily mounted filesystem
+  \item[/proc] Точка монтування для віртуальної файлової системи proc	%Mount point for the proc virtual filesystem
+  \end{description}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Важливі каталоги (2)}	%Important directories
+  \begin{description}
+  \item[/root]Домашній каталог користувача \code{root}	% Home directory of the \code{root} user
+  \item[/run]Змінні дані часу виконання (раніше було \code{/var/run})	%Run-time variable data (previously \code{/var/run})
+  \item[/sbin]Базові системні програми	%Basic system programs
+  \item[/sys]Точка монтування для віртуальної файлової системи sysfs	%Mount point of the sysfs virtual filesystem
+  \item[/tmp]Тимчасові файли	%Temporary files
+  \item[/usr]
+    \begin{description}
+    \item[/usr/bin]Небазові програми	%Non-basic programs
+    \item[/usr/lib]Небазові бібліотеки	%Non-basic libraries
+    \item[/usr/sbin]Небазові системні програми	%Non-basic system programs
+    \end{description}
+  \item[/var] Змінні файли даних для системних служб. Це включає каталоги та файли спулерів, 
+	  %Variable data files, for system services. This includes spool directories and
+    адміністративні дані та дані журналів, та перехідні та %files, administrative and logging data, and transient and
+    тимчасові файли	% temporary files
+  \end{description}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Відділення програм та бібліотек}	%Separation of programs and libraries}
+  \small
+  \begin{itemize}
+  \item Базові програми інсталюються в \code{/bin} and \code{/sbin}	% Basic programs are installed in \code{/bin} and \code{/sbin}
+    та базові бібліотеки в \code{/lib}	%and basic libraries in \code{/lib}
+  \item Усі інші програми інсталюються в \code{/usr/bin} та 	%All other programs are installed in \code{/usr/bin} and
+    \code{/usr/sbin} та всі інші бібліотеки в \code{/usr/lib}	%and all other libraries in \code{/usr/lib}
+  \item У минулому на UNIX-системах, \code{/usr} часто 	%In the past, on UNIX systems, \code{/usr} was very often
+    монтувалось по мережі, через NFS	%mounted over the network, through NFS
+  \item Для того щоб дозволити системі завантажитись за		%In order to allow the system to boot when the network was
+    відсутньої мережі деякі бінарники та бібліотеки зберігаються у \code{/bin},
+		  % down, some binaries and libraries are stored in \code{/bin},
+    \code{/sbin} та \code{/lib} 	%and \code{/lib}
+  \item \code{/bin} та \code{/sbin} містить програми на зразок \code{ls},	%and \code{/sbin} contain programs like \code{ls},
+    \code{ip}, \code{cp}, \code{bash} тощо.
+  \item \code{/lib} містить бібліотеку C та іноді кілька інших	%contains the C library and sometimes a few other
+    базових бібліотек	%basic libraries
+  \item Всі інші програми та бібліотеки	у \code{/usr}	%All other programs and libraries are in 
+  \item Оновлення: зараз дистрибутиви створюють посилання \code{/bin} 	%distributions are now making \code{/bin} link to
+    на \code{/usr/bin}, \code{/lib} на \code{/usr/lib} та \code{/sbin}
+    на \code{/usr/sbin}. Деталі за посиланням	%to \code{/usr/sbin}. Details on
+    \url{https://www.freedesktop.org/wiki/Software/systemd/TheCaseForTheUsrMerge/}.
+  \end{itemize}
+\end{frame}

@@ -1,0 +1,18 @@
+\begin{forest}
+    dir tree
+    [{\ttfamily\textcolor{blue}{\bfseries  }}
+      [{\ttfamily\textcolor{blue}{\bfseries var}}
+        [{\ttfamily\textcolor{blue}{\bfseries cache}}]
+        [{\ttfamily\textcolor{blue}{\bfseries lib}}]
+        [{\ttfamily\textcolor{cyan}{\bfseries lock}} $\to$ \textcolor{blue}{\bfseries ../run/lock}]
+        [{\ttfamily\textcolor{blue}{\bfseries log}}]
+        [{\ttfamily\textcolor{cyan}{\bfseries mail}} $\to$ \textcolor{blue}{\bfseries spool/mail}]
+        [{\ttfamily\textcolor{blue}{\bfseries opt}}]
+        [{\ttfamily\textcolor{cyan}{\bfseries run}} $\to$ \textcolor{blue}{\bfseries ../run}]
+        [{\ttfamily\textcolor{blue}{\bfseries spool}}
+          [{\ttfamily\textcolor{blue}{\bfseries mail}}]
+        ]
+        [{\ttfamily\textcolor{blue}{\bfseries tmp}}]
+      ]
+    ]
+  \end{forest}

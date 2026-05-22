@@ -1,0 +1,302 @@
+\subsection{Вихідний код ядра Linux}
+
+\begin{frame}<0>
+  \frametitle{Portability}
+  \begin{itemize}
+  \item The Linux kernel code is designed to be portable
+  \item All code outside \kdir{arch} should be portable
+  \item To this aim, the kernel provides macros and functions to
+    abstract the architecture specific details
+    \begin{itemize}
+    \item Endianness
+    \item I/O memory access
+    \item Memory barriers to provide ordering guarantees if needed
+    \item DMA API to flush and invalidate caches if needed
+    \end{itemize}
+  \item Never use floating point numbers in kernel code. Your code may
+    need to run on a low-end processor without a floating point unit.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Стабільність користувацьких API/ABI-інтефейсів ядра Linux}
+  \begin{columns}
+    \column{0.7\textwidth}
+    API простору користувача, що надається ядром Linux, є стабільним
+    \begin{itemize}
+    \item Немає потреби у коригуванні вихідного коду додатків користувацького простору 
+	    при компіляції для новішого ядра
+	    %Source code for userspace applications will not have to be
+      % updated when compiling for a more recent kernel
+      \begin{itemize}
+      \item Системні виклики, вміст \code{/proc} та \code{/sys} не можуть
+        видалятися чи модифікуватися. Тільки нові сутності можуть бути додані.
+      %\item System calls, \code{/proc} and \code{/sys} content cannot be
+       % removed or changed. Only new entries can be added.
+      \end{itemize}
+    \end{itemize}
+    ABI простору користувача, що надається ядром Linux, є стабільним
+	  %Linux kernel to userspace ABI is stable
+    \begin{itemize}
+    \item Двійкові файли є переносимими та можуть запускатися на новіших версіях 
+      ядра
+	    %Binaries are portable and can be executed on a more recent
+      %kernel
+      \begin{itemize}
+      \item Спосіб доступу до пам'яті, розміри змінних
+        у пам'яті, як організовані структури, погодження викликів
+        тощо, є стабільними у часі.
+      %\item The way memory is accessed, the size of the variables in
+        %memory, how structures are organized, the calling convention,
+        %etc, are all stable over time.
+      \end{itemize}
+    \end{itemize}
+    \column{0.3\textwidth}
+    \includegraphics[height=0.8\textheight]{slides/kernel-source-code-drivers-ua/linux-user-api-ua.pdf}
+    \tiny
+    Modified Image from Wikipedia:\\
+    \url{https://bit.ly/2U2rdGB}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Нестабільність внутрішніх API/ABI Linux}	%Linux internal API/ABI instability
+  \begin{columns}
+    \column{0.7\textwidth}
+    Внутрішній API Linux нестабільний
+    \begin{itemize}
+    \item Вихідний код драйвера не переноситься між версіями
+	    %The source code of a driver is not portable across versions
+      \begin{itemize}
+      \item Драйвери, що включені до репозиторія ядра, оновлюються розробниками, які є авторами
+	      %In-tree drivers are updated by the developer proposing the API
+        змін: дорбе працює для основного коду
+        % change: works great for mainline code
+      \item Сторонні драйвери, що компілюються під специфічну версію, можуть перестати
+	      %An out-of-tree driver compiled for a given version may no
+        компілюватися або працювати на новішій версії
+	% longer compile or work on a more recent one
+      \item Для уточнення причин див. \kdochtml{process/stable-api-nonsense}
+	      %See \kdochtml{process/stable-api-nonsense} for reasons why
+      \end{itemize}
+    \end{itemize}
+    Внутрішній ABI Linux нестабільний
+    %Linux internal ABI is not stable
+    \begin{itemize}
+    \item Бінарний модуль скомпільований для певної версії ядра не може
+	    %A binary module compiled for a given kernel version cannot be
+      бути використаний з іншою версією
+      % used with another version
+      \begin{itemize}
+      \item Утиліта завантаження модулів перевіряє це перед
+	      %The module loading utilities will perform this check prior
+        його вставкою
+	%to the insertion
+      \end{itemize}
+    \end{itemize}
+    \column{0.3\textwidth}
+    \includegraphics[height=0.8\textheight]{slides/kernel-source-code-drivers-ua/linux-internal-api-ua.pdf}
+    \tiny
+    Modified Image from Wikipedia:\\
+    \url{https://bit.ly/2U2rdGB}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Ліцензійні обмеження ядра Linux} %Linux kernel licensing constraints
+  \begin{itemize}
+  \item На ядро Linux поширюється ліцензія GNU General Public
+	  %The Linux kernel is licensed under the GNU General Public
+    License версії 2
+    %License версії 2version 2
+    \begin{itemize}
+    \item Ліцензія надає право свободно використовувати, вивчати, модифікувати та 
+	    %This license gives you the right to use, study, modify and
+      розповсюджувати програмне забезпечення
+		    %share the software freely
+    \end{itemize}
+  \item Однак при поширенні програмного забезпечення зі зміненами
+	  %However, when the software is redistributed, either modified
+    чи без, GPL вимагає поширення забезпечення
+		  %or unmodified, the GPL requires that you redistribute the software
+    під тією ж ліцензією, з наданням вихідного коду
+		  %under the same license, with the source code
+    \begin{itemize}
+	    \item Якщо вносяться зміни у ядро Linux (наприклад
+		    %If modifications are made to the Linux kernel (for example
+      для адаптації вашого пристрою), то це є похідною роботою
+		    %to adapt it to your hardware), it is a derivative work of the
+      щодо ядра, і тому випускається під GPLv2.
+		    %kernel, and therefore must be released under GPLv2.
+    \end{itemize}
+  \item Є успішні прецеденти примусу до виконання положень ліцензії GPL в судах
+	  %The GPL license has been successfully enforced in courts:
+    \url{https://en.wikipedia.org/wiki/Gpl-violations.org\#Notable\_victories}
+  \item Втім, це має бути тільки
+	  %However, you're only required to do so
+    \begin{itemize}
+    \item на момент появи пристроїв у доступі
+	    %At the time the device starts to be distributed
+    \item для покупців пристрою, а не для будь-кого
+	    %To your customers, not to the entire world
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Пропрієтарний код та ядро}	%Proprietary code and the kernel
+  \begin{itemize}
+  \item Поширення бінарного ядра з статично вбудованими пропрієтарними драйверами
+	  %It is illegal to distribute a binary kernel that includes
+    є незаконним
+		  %statically compiled proprietary drivers
+  \item Модулі ядра є сірою зоною: нема ясності чи є вони легальними чи ні
+	  %The kernel modules are a gray area: unclear if they are legal or not
+    \begin{itemize}
+    \item Загальна думка громади 
+	    %The general opinion of the kernel community is that
+      що пропрієтарні модулі це погано: \kdochtml{process/kernel-driver-statement}
+		    %proprietary modules are bad: \kdochtml{process/kernel-driver-statement}
+    \item З юридичної т.з., кожен драйвер вірогідно
+	    %From a legal point of view, each driver is probably a
+      є самостійним випадком:
+		%different case:
+      \begin{itemize}
+      \item Чи є вони похідною від ядра роботою? % Are they derived works of the kernel?
+      \item Чи вони спроектовані для використання з іншою операційною системою? %Are they designed to be used with another operating system?
+      \end{itemize}
+    \end{itemize}
+  \item Чи справді є користь від тримання драйверів у таємниці?
+	  % Is it really useful to keep drivers secret anyway?
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Зловживання положеннями ліцензування ядра} 
+	%Abusing the kernel licensing constraints
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{itemize}
+    \item Відомі приклади пропрієтарних драйверів
+	    %There are some examples of proprietary drivers
+      \begin{itemize}
+      \item Nvidia використовує обгортку між своїм драйвером та ядром
+	      %Nvidia uses a wrapper between their drivers and the kernel
+      \item Компанія наполягає, що драйвер може використовуватися на іншій ОС
+	      %They claim the drivers could be used with a different OS
+        шляхом заміни обгортки %with another wrapper
+      \item Неясно чи це означає, що з ним все в порядку з юридичної т.з. % Unclear whether it makes it legal or not
+      \end{itemize}
+    \end{itemize}
+    \begin{center}
+    \includegraphics[height=0.3\textheight]{slides/kernel-source-code-drivers-ua/binary-blobs-ua.pdf}
+    \end{center}
+    \column{0.5\textwidth}
+    \begin{itemize}
+    \item Поточний тренд полягає в тому, щоб ховати логіку драйвера в прошивці або 
+	    %The current trend is to hide the logic in the firmware or in
+      в просторі користувача. Драйвер ядра є практично порожнім і або
+		    %userspace. The GPL kernel driver is almost empty and either:
+      \begin{itemize}
+      \item Сліпо пише вхідний потік байтів у пристрій
+	      %Blindly writes an incoming flow of bytes in the hardware
+      \item Створює вікно до величезної ділянки MMIO у просторі користувача за допомогою \code{mmap} 
+	      %Exposes a huge MMIO region to userspace through \code{mmap}
+      \end{itemize}
+    \end{itemize}
+    \begin{center}
+    \includegraphics[height=0.3\textheight]{slides/kernel-source-code-drivers-ua/empty-modules-ua.pdf}
+    \end{center}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Переваги GPL-драйверів}	%Advantages of GPL drivers
+  \begin{itemize}
+  \item Немає потреби писати драйвер з нуля. Можна
+	  %You don't have to write your driver from scratch. You can
+    використати код зі схожого відкритого програмного драйвера.
+		  %reuse code from similar free software drivers.
+  \item Драйвери можуть вільно та легко надаватися іншим (наприклад
+	  % Your drivers can be freely and easily shipped by others (for
+	  у дистрибутивах Linux або у системах збірки вбудованого Linux).
+		  % example by Linux distributions or embedded Linux build systems).
+  \item Впевненість, що з GPL-драйвер все добре
+	  %Legal certainty, you are sure that a GPL driver is fine from a
+    з юридичної т.з.%legal point of view.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Користувацькі драйвери пристроїв 1/2}	%User space device drivers 1/2
+  \begin{itemize}
+  \item Ядро надає певні механізми для безпосереднього доступу
+	  %The kernel provides certain mechanisms to access hardware
+    до апаратури з простору користувача %directly from userspace:
+    \begin{itemize}
+    \item USB пристроїв за допомогою {\em libusb}, \url{https://libusb.info/}
+	    %USB devices with {\em libusb}, \url{https://libusb.info/}
+    \item SPI пристроїв за допомогою {\em spidev}, \kdochtml{spi/spidev}
+	    %SPI devices with {\em spidev}, \kdochtml{spi/spidev}
+    \item I2C devices with {\em i2cdev}, \kdochtml{i2c/dev-interface}
+	    % I2C devices with {\em i2cdev}, \kdochtml{i2c/dev-interface}
+    \item Пристроїв з відображенням пам'яті за допомогою {\em UIO}, включно з обробкою
+	    %Memory-mapped devices with {\em UIO}, including interrupt
+      переривань, \kdochtml{driver-api/uio-howto} %handling, \kdochtml{driver-api/uio-howto}
+    \end{itemize}
+  \item Ці підходи можуть буть використані тільки якщо:
+	  %These solutions can only be used if:
+    \begin{itemize}
+    \item немає потреби використати існуючу підсистему ядра,
+	    %There is no need to leverage an existing kernel subsystem
+      на зразок мережевого стеку або файлових систем %such as the networking stack or filesystems.
+    \item немає потреби, щоб ядра працювало ``мультиплексором''
+	    %There is no need for the kernel to act as a ``multiplexer''
+      для пристрою: тільки один додаток має доступ до пристрою.
+		    %for the device: only one application accesses the device.
+    \end{itemize}
+	\item Певні класи пристроїв як принтери або сканери не 
+		%Certain classes of devices like printers and scanners do not
+    мають жодної підтримки у ядрі, їх завжди обслуговували в режимі користувача
+		  %have any kernel support, they have always been handled in user space
+    з історичних міркувань. %for historical reasons.
+  \item Інакше це *не* те, як система має бути влаштована
+	  %Otherwise this is *not* how the system should be
+    архітектурно. Перевага має надаватися драйверам ядра! %architectured. Kernel drivers should always be preferred!
+
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Користувацькі драйвери пристроїв 2/2}	%User space device drivers 2/2}
+  \begin{itemize}
+  \item Переваги 	%Advantages
+    \begin{itemize}
+    \item Немає потреби в навичках програмування ядра. %No need for kernel coding skills.
+    \item Драйвери можна писати на чому завгодно, навіть на Perl! % Drivers can be written in any language, even Perl!
+    \item Драйвери можуть залишатися пропрієтарними.	%Drivers can be kept proprietary.
+    \item Код драйвера можна примусово зупиняти та відлагоджувати. Не може призвести до
+	    %Driver code can be killed and debugged. Cannot crash the
+      аварійної зупинки ядра.%kernel.
+    \item Може використовувати арифметику з плаваючою комою.	% Can use floating-point computation.
+    \item Потенційно вища продуктивність, особливо для
+	    %Potentially higher performance, especially for
+      пристроїв з відображенням пам'яті завдяки уникненню викликів ядра.
+		    %memory-mapped devices, thanks to the avoidance of system calls.
+    \end{itemize}
+  \item Недоліки	%Drawbacks
+    \begin{itemize}
+    \item Ядро більше не має доступу до пристрою.	%The kernel has no longer access to the device.
+    \item Жодний стандартний додаток не зможе використовувати його.
+	    %None of the standard applications will be able to use it.
+    \item Не може використовувати апаратні абстракції та програмні компоненти з
+	    %Cannot use any hardware abstraction or software helpers from
+      ядра	% the kernel
+    \item Потреба адаптувати додатки при заміні пристрою. 
+	    %Need to adapt applications when changing the hardware.
+    \item Менш безпосередній у обробці переривань: вноситься додаткова затримка.
+	    %Less straightforward to handle interrupts: increased latency.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+

@@ -1,0 +1,56 @@
+\subsection{Мінімальна файлова система}	%Minimal filesystem}
+\begin{frame}
+  \frametitle{Базові застосунки}	%Basic applications}
+  \fontsize{10}{10}\selectfont
+  \begin{itemize}
+  \item Для работи системи Linux має бути в наявності принаймні кілька
+	  %In order to work, a Linux system needs at least a few
+    додатків	%applications
+  \item Додаток \code{init}, який є першим користувацьким 
+	  %An \code{init} application, which is the first user space
+    додатком, що запускається ядром після монтування кореневої 
+		  %application started by the kernel after mounting the root
+    файлової системи (див. \url{https://en.wikipedia.org/wiki/Init}):
+		  %filesystem (see \url{https://en.wikipedia.org/wiki/Init}):
+    \begin{itemize}
+    \item Ядро намагається виконати команду задану
+	    %The kernel tries to run the command specified by the
+          параметром командного рядка \code{init=} якщо такий є.	
+	  %command line parameter if available.
+    \item Інакше воно намагається запустити \code{/sbin/init}, \code{/etc/init},
+	    %Otherwise, it tries to run \code{/sbin/init}, \code{/etc/init},
+      \code{/bin/init} та \code{/bin/sh}.
+    \item У випадку initramfs, воно буде шукати тільки 
+	    %In the case of an initramfs, it will only look for
+      \code{/init}. Інший шлях може бути заданий через
+		    %Another path can be supplied by the \code{rdinit=}
+      аргумент ядра \code{rdinit=}. %kernel argument.
+    \item Якщо жодне жодне з цього не спрацює, ядро оголосить паніку та процес
+	    %If none of this works, the kernel panics and the boot
+      завантаження буде зупинено.	%process is stopped.
+    \item Додаток \code{init} відповідальний за запуск всіх інших
+	    %The \code{init} application is responsible for starting all other
+      користувацьких додатків та служб, та бере роль
+		    %user space applications and services, and for acting as a
+      загального батька для процесів, чий батько завершився до їхнього завершення.
+		    %universal parent for processes whose parent terminate before they do.
+    \end{itemize}
+  \item shell, для реалізації скриптів, автоматизації завдань та надання можливості користувачу
+	  %A shell, to implement scripts, automate tasks, and allow a user
+        взаємодіяти з системою	%to interact with the system
+  \item Базові виконувані файли, для використання в скриптах або у сеансі %інтерактивному
+	  %Basic UNIX executables, for use in system scripts or in
+        shell-а: \code{mv}, \code{cp}, \code{mkdir}, \code{cat},
+        \code{modprobe}, \code{mount}, \code{ip}, etc.
+  \item Ці базові компоненти мають бути інтегровані в кореневу 
+	  %These basic components have to be integrated into the root
+    файлову систему щоб вона була корисною %filesystem to make it usable
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Загальний процес завантаження}	%Overall booting process}
+  \begin{center}
+    \includegraphics[height=0.8\textheight]{slides/sysdev-root-filesystem-minimal-ua/overall-boot-sequence-ua.pdf}
+  \end{center}
+\end{frame}

@@ -1,0 +1,61 @@
+%\PassOptionsToPackage{draft,demo}{graphicx}
+%\PassOptionsToPackage{demo}{graphicx}
+\documentclass[aspectratio=169,obeyspaces,spaces,hyphens]{beamer}
+
+\mode<presentation>
+\usetheme{Cybersecua}
+
+\institute{CSC}
+
+\usepackage{eurosym}
+\usepackage{tabularx}
+\usepackage{stmaryrd}
+\usepackage{appendixnumberbeamer}
+
+\usepackage{pdfpages}
+
+\usepackage{tikz}
+%\usepackage{fontawesome}
+%\usepackage{graphicx}
+
+\usepackage{forest}
+
+\forestset{
+  dir tree/.style={
+    for tree={
+      parent anchor=south west,
+      child anchor=west,
+      anchor=mid west,
+      inner ysep=1pt,
+      grow'=0,
+      align=left,
+      edge path={
+        \noexpand\path [draw, \forestoption{edge}] (!u.parent anchor) ++(1em,0) |- (.child anchor)\forestoption{edge label};
+      },
+      font=\sffamily,
+      if n children=0{}{
+        delay={
+          prepend={[,phantom, calign with current]}
+        }
+      },
+      fit=band,
+      before computing xy={
+        l=2em
+      },
+    },
+  }
+}
+
+
+\renewcommand{\thempfootnote}{\arabic{mpfootnote}}
+\newif\ifcybersectitle
+
+\begin{document}
+
+\ifcybersectitle
+{
+\setbeamercolor{background canvas}{bg=}
+\includepdf[pages=2]{common/infosec-title.pdf}
+}
+\fi
+

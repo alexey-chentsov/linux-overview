@@ -1,0 +1,102 @@
+\ifthenelse{\equal{\training}{linux-kernel}\or\equal\training{linux-overview}}{
+  \begin{frame}
+  \frametitle{Витоки} %Origin
+  \begin{columns}
+    \column{0.8\textwidth}
+    \begin{itemize}
+	    \item Ядро ОС Linux було створено у 1991р. фінським студентом 
+      Лінусом Торвальдсом на дозвіллі (як хобі).
+      \begin{itemize}
+      \item Linux швидко став ядром операційної системи %Linux quickly started to be used as the kernel for free
+        з вільним програмним забезпеченням %software operating systems
+      \end{itemize}
+    \item Лінусу Торвальдсу вдалось організувати довколо Linux %Linus Torvalds has been able to create a large and dynamic
+      велике та динамічне товариство розробників та користувачів. %developer and user community around Linux.
+    \item На сьогодні, біля 2000+ програмістів роблять свій внесок у кожний % As of today, about 2,000+ people contribute to each kernel
+      реліз ядра індивідуально чи як представники малих та великих компаній. %release, individuals or companies big and small.
+    \end{itemize}
+    \column{0.2\textwidth}
+      \includegraphics[width=\textwidth]{slides/sysdev-linux-intro-features/linus-torvalds.jpg}
+      \scriptsize
+      Лінус Торвальдс у 2014\\
+      \tiny
+      Image credits (Wikipedia):\\
+      \url{https://bit.ly/2UIa1TD}
+    \end{columns}
+\end{frame}
+}{}
+
+\begin{frame}
+  \frametitle{Місце ядра Linux у системі} %Положення 
+  \begin{center}
+    %\includegraphics[height=0.8\textheight]{slides/sysdev-linux-intro-features/linux-kernel-in-system.pdf}
+    \includegraphics[height=0.8\textheight]{slides/sysdev-linux-intro-features-ua/linux-kernel-in-system-ua.pdf}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Головні ролі ядра Linux} %Linux kernel main roles
+  \begin{itemize}
+  \item {\bf Менеджер всіх апаратних ресурсів: ЦП, пам'ять, ввід-вивід} % {\bf Manage all the hardware resources}: CPU, memory, I/O.
+  \item Надання {\bf набору переносимих, архітектурно- та апаратно} % Provide a {\bf set of portable, architecture and hardware
+      -незалежних APIs для надання додаткам та бібліотекам користуцького простору % independent APIs} to allow user space applications and libraries
+    доступу до апаратних ресурсів. % to use the hardware resources.
+  \item {\bf Організовувати одночасний доступ до та використання} апаратних % Handle concurrent accesses and usage} of hardware
+    ресурсів різними додатками. % resources from different applications.
+    \begin{itemize}
+    \item Приклад: єдиний мережевий інтерфейс використовується кількома %Example: a single network interface is used by multiple
+      додатками простору користувача через різні мережеві підключення. %user space applications through various network connections. The
+      Ядро kernel відповідає за ``мультиплексування'' апаратного ресурсу. %is responsible for ``multiplexing'' the hardware resource.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Системні виклики} % System calls
+  \begin{columns}
+    \column{0.7\textwidth}
+    \begin{itemize}
+    \item Основним інтерфейсом між простором ядра та користувача є набір %The main interface between the kernel and user space is the set
+      системних викликів %of system calls
+    \item Біля 400 системних викликів надають основні сервіси ядра %About 400 system calls that provide the main kernel services
+      \begin{itemize}
+      \item операції з файлами та пристроями, мережеві операції, %File and device operations, networking operations,
+        міжпроцесна взаємодія, керування процесами, відображення пам'яті, %inter-process communication, process management, memory mapping,
+        таймери, потоки, примітиви синхронізація, тощо %timers, threads, synchronization primitives, etc.
+      \end{itemize}
+      \ifthenelse{\equal{\training}{linux-kernel}}{}{
+      \item Інтерфейс сталий у часі: лише нові системні виклики можуть %This interface is stable over time: only new system calls can
+        додаватися розробниками ядра %be added by the kernel developers
+      }
+    \item Цей інтерфейс системних викликів має обгортки у бібліотеці C та %(This system call interface is wrapped by the C library, and
+      додатки простору користувача зазвичай ніколи не здійснюють системний виклик безпосередньо %user space applications usually never make a system call directly
+      а радше через відповідну функції бібліотеки мови C %but rather use the corresponding C library function
+    \end{itemize}
+    \column{0.3\textwidth}
+      \includegraphics[width=\textwidth]{slides/sysdev-linux-intro-features-ua/system-calls-ua.pdf}
+      \scriptsize
+      Modified image from Wikipedia:\\
+      \url{https://bit.ly/2U2rdGB}
+    \end{columns}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Псевдо-файлові системи} %Pseudo filesystems
+  \begin{itemize}
+  \item Linux робить системну інформації та інформацію ядра доступною у користувацькому %Linux makes system and kernel information available in user
+    просторі через {\bf псевдофайлові системи}, іноді також називаються {\bf % space through {\bf pseudo filesystems}, sometimes also called {\bf
+      віртуальними файловими системами} %virtual filesystems}
+  \item Псевдо-файлові системи дозволяють додаткам бачити директорії та %Pseudo filesystems allow applications to see directories and
+    файли, що не існують на реальному носії: вони створюються та %files that do not exist on any real storage: they are created and
+    оновлюються ядром на льоту %updated on the fly by the kernel
+  \item Дві найважливіші псевдофайлові системи %The two most important pseudo filesystems are
+    \begin{itemize}
+    \item \code{proc}, зазвичай монтується під \code{/proc}: \\ %\usually mounted on \code{/proc}: \\
+	інформація пов'язана з операційною системою (параметри %пам'ять Operating system related information (processes, memory
+      управління процесами та пам'яттю...) %management parameters...)
+    \item \code{sysfs}, зазвичай монтується під \code{/sys}: \\ % \\usually mounted on \code{/sys}: \\
+       Представлення системи у вигляді дерева %Representation of the system as a tree of
+       пристроїв зв'язаних шинами. Інформація %devices connected by buses. Information
+       збирається фреймворком ядра, що управляє цими пристроями %gathered by the kernel frameworks managing these devices.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
